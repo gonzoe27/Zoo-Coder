@@ -1,0 +1,68 @@
+﻿@page
+@using Microsoft.Data.Sqlite 
+@model IndexModel
+@{
+    ViewData["Title"] = "Home page";
+}
+
+<div class="text-center">
+    <h1 class="display-4">Welcome</h1>
+    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+</div>
+
+<h1>Feeding Schedule for Como Zoo</h1>
+<style>
+    h1 {
+            text-align: center;
+        }
+    form, table {
+        max-width: 400px;
+        margin: 0 auto;
+        padding: 20px;
+        border-radius: 5px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    th, td {
+    padding: 5px;
+    }
+</style>
+
+@{ 
+    string connetionString = "DataSource=FeedingSchedules.db";
+    using (SqliteConnection connection = new SqliteConnection(connectionString))
+
+    {
+        Connection.open();
+        string sqlQuery = "SELECT E.first_name AS ZooKeeperName, A.name AS AnimalName, A.species AS AnimalSpecies, FT.feeding_time AS FeedingTime FROM Animals AS A JOIN Employees AS E ON A.employee_id = E.employee_id JOIN FeedingTimes AS FT ON A.feeding_time = FT.feeding_time ORDER BY ZooKeeperName, FeedingTime";
+        using (SqliteCommand command = new SqliteCommand(sqlQuery, connection))
+            {
+                using (SqliteDataReader reader = command.ExecuteReader())
+        {
+            <table>
+                <thead>
+                    <tr>
+                        <th>ZooKeeper</th>
+                        <th>Animal</th>
+                        <th>Species</th>
+                        <th>Feeding Time</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @while (reader.Read()){
+                        string zooKeeperName = reader["ZooKeeperName"].ToString();
+                        string animalName = reader["AnimalName"].ToString();
+                        string animalSpecies = reader["AnimalSpecies"].ToString();
+                        string feedingTime = reader["FeedingTime"].ToString();
+                        <tr>
+                            <td>@zooKeeperName</td>
+                            <td>@animalName</td>
+                            <td>@animalSpecies</td>
+                        <td>@feedingTime</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            }
+        }
+    }
+}
